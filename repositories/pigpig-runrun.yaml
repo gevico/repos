@@ -1,15 +1,6 @@
 name: pigpig-runrun
-mode: existing
-repository_id: 1360433036
 description: ""
 visibility: public
-default_branch: main
-topics: []
-access:
-  users:
-    jensenojs: maintain
-    bbbbbq: admin
-    random25160765-collab: maintain
-    zevorn: admin
-  teams:
-    ai_infra-pigpig-runrun: maintain
+admins:
+  - bbbbbq
+  - zevorn
