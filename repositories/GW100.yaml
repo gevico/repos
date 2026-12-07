@@ -1,12 +1,6 @@
 name: GW100
-mode: existing
-repository_id: 1380073834
 description: "Full-stack GW100 accelerator on gem5: device/microarch, Linux KMD/UMD, assembler, and Triton — one operator end-to-end."
 visibility: public
-default_branch: master
-topics: []
-access:
-  users:
-    bbbbbq: admin
-    zevorn: admin
-  teams: {}
+admins:
+  - bbbbbq
+  - zevorn

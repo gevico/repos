@@ -1,9 +1,7 @@
 # 贡献流程
 
-在克隆后的项目根目录运行 `npm --prefix automation ci`，阅读 `automation/policy.yml` 和 `automation/docs/documentation-guidelines.md`。
+在克隆后的项目根目录运行 `npm --prefix automation ci`。
 
-可写仓库申请通过 `repositories/<name>.yaml` 提交；归档和删除申请保存到 `repositories/archive/<name>.yaml`，保留完整声明和数字 ID。生命周期申请与创建、导入和权限申请分别提交。程序、工作流与文档变更通过独立维护 PR 提交。申请和维护 PR 都遵循 CODEOWNERS 审核要求。
+创建仓库时新增 `repositories/<name>.yaml`，删除仓库时移除对应的 `repositories/<name>.yaml`，提交 PR 经审核合并后由 Actions bot 自动执行。仓库内部协作者、团队和分支规则由指定的 `admins` 用户在 GitHub 上自行管理。
 
-运行 `npm --prefix automation run check`。修改 Terraform 时执行 `terraform -chdir=automation/terraform fmt -check`、`terraform -chdir=automation/terraform init -backend=false -input=false -lockfile=readonly` 和 `terraform -chdir=automation/terraform validate`。
-
-使用当前 Git 配置中的作者信息，通过 `git commit -s` 添加 `Signed-off-by`。分支名称采用描述内容的名称，例如 `request/qemu-plugins` 或 `feature/request-validation`。
+提交前运行 `npm --prefix automation run check`。使用当前 Git 配置中的作者信息，通过 `git commit -s` 添加 `Signed-off-by`。

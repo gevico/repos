@@ -1,16 +1,6 @@
 name: pigpig-runrun-docx
-mode: existing
-repository_id: 1363449772
 description: ""
 visibility: public
-default_branch: master
-topics: []
-access:
-  users:
-    jensenojs: maintain
-    bbbbbq: admin
-    random25160765-collab: maintain
-    jack-wang-176: maintain
-    zevorn: admin
-  teams:
-    ai_infra-pigpig-runrun: maintain
+admins:
+  - bbbbbq
+  - zevorn

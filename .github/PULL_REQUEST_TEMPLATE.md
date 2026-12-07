@@ -1,12 +1,13 @@
-## Repository purpose
+## Operation
 
-Describe what the repository will contain and who will maintain it.
+- [ ] Create repository (add `repositories/<name>.yaml`)
+- [ ] Delete repository (remove `repositories/<name>.yaml`)
+- [ ] Update repository admins
 
-## Access changes
+## Notes
 
-Explain the requested user and team permissions, including any permissions being removed.
+Describe the repository purpose or reason for deletion, and the GitHub user(s) who will administer it.
 
 ## Validation
 
-- [ ] The request passes `npm --prefix automation run validate`.
-- [ ] The configuration and Actions preview describe the intended changes.
+- [ ] `npm --prefix automation run validate` passes.
