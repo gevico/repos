@@ -1,6 +1,0 @@
-name: GW100
-description: "Full-stack GW100 accelerator on gem5: device/microarch, Linux KMD/UMD, assembler, and Triton — one operator end-to-end."
-visibility: public
-admins:
-  - bbbbbq
-  - zevorn
