@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { root, isRepositoryFile, loadCatalog, parseYaml, validateRequest, createGitHubClient } from './config.mjs';
+import { root, isRepositoryFile, isReservedName, loadCatalog, parseYaml, validateRequest, createGitHubClient } from './config.mjs';
 
 export function collectChanges({ eventName, before, sha, cwd = root }) {
   if (eventName === 'push' && before && sha && !/^0+$/.test(before)) {
@@ -12,15 +12,17 @@ export function collectChanges({ eventName, before, sha, cwd = root }) {
       { cwd, encoding: 'utf8' },
     );
     const toEnsure = [];
-    const toDelete = [];
+    const rawDelete = [];
     for (const line of output.split('\n')) {
       if (!line.trim()) continue;
       const [status, file] = line.split('\t');
       if (!isRepositoryFile(file)) continue;
       const name = path.basename(file, '.yaml');
-      if (status === 'D') toDelete.push(name);
+      if (status === 'D') rawDelete.push(name);
       else toEnsure.push(name);
     }
+    const ensuredLower = new Set(toEnsure.map((name) => name.toLowerCase()));
+    const toDelete = rawDelete.filter((name) => !ensuredLower.has(name.toLowerCase()));
     return { toEnsure, toDelete };
   }
   return null;
@@ -57,8 +59,8 @@ async function ensureRepository(client, policy, request) {
   return { action, name: request.name, url: repo.html_url, admins };
 }
 
-async function deleteRepository(client, policy, name) {
-  if (policy.reserved_names.includes(name)) {
+export async function deleteRepository(client, policy, name) {
+  if (isReservedName(name, policy)) {
     throw new Error(`${name}: reserved repository name cannot be deleted`);
   }
   try {

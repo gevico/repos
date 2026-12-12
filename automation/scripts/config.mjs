@@ -36,15 +36,26 @@ async function getValidator() {
   return compiledValidator;
 }
 
+export function isReservedName(name, policy) {
+  const lowered = name.toLowerCase();
+  return policy.reserved_names.some((reserved) => reserved.toLowerCase() === lowered);
+}
+
 export async function validateRequest(request, policy, filename) {
   const validate = await getValidator();
   if (!validate(request)) {
-    throw new Error(`${filename}: ${new Ajv().errorsText(validate.errors, { separator: '; ' })}`);
+    const ajv = new Ajv();
+    const messages = validate.errors.map((error) =>
+      error.instancePath === '/name' && error.keyword === 'not'
+        ? 'data/name must not end with .git'
+        : ajv.errorsText([error]),
+    );
+    throw new Error(`${filename}: ${messages.join('; ')}`);
   }
   if (filename !== `${request.name}.yaml`) {
     throw new Error(`${filename}: filename must match ${request.name}.yaml`);
   }
-  if (policy.reserved_names.includes(request.name)) {
+  if (isReservedName(request.name, policy)) {
     throw new Error(`${filename}: reserved repository name`);
   }
   const lowered = request.admins.map((user) => user.toLowerCase());
@@ -54,25 +65,41 @@ export async function validateRequest(request, policy, filename) {
   return request;
 }
 
+export async function validateCatalogEntries(entries, policy) {
+  const catalog = {};
+  const seen = new Map();
+  for (const { filename, text } of entries) {
+    const request = await validateRequest(parseYaml(text, filename), policy, filename);
+    const lowered = request.name.toLowerCase();
+    const existing = seen.get(lowered);
+    if (existing) {
+      throw new Error(`${filename}: duplicate repository name conflicts with ${existing}`);
+    }
+    seen.set(lowered, filename);
+    catalog[request.name] = request;
+  }
+  return catalog;
+}
+
 export async function loadCatalog(directory = root, policyDirectory = engine) {
   const policy = await loadPolicy(policyDirectory);
-  const catalog = {};
   let entries;
   try {
     entries = await fs.readdir(path.join(directory, 'repositories'), { withFileTypes: true });
   } catch (error) {
-    if (error.code === 'ENOENT') return { policy, catalog };
+    if (error.code === 'ENOENT') return { policy, catalog: {} };
     throw error;
   }
+  const files = [];
   for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     if (entry.name === '.gitkeep' && entry.isFile()) continue;
     if (!entry.isFile() || !isRepositoryFile(`repositories/${entry.name}`)) {
       throw new Error(`repositories/${entry.name}: only ordinary <name>.yaml files are accepted`);
     }
     const text = await fs.readFile(path.join(directory, 'repositories', entry.name), 'utf8');
-    const request = await validateRequest(parseYaml(text, entry.name), policy, entry.name);
-    catalog[request.name] = request;
+    files.push({ filename: entry.name, text });
   }
+  const catalog = await validateCatalogEntries(files, policy);
   return { policy, catalog };
 }
 

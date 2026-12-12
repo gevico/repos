@@ -4,7 +4,7 @@
 
 每个仓库对应根目录 `repositories/<name>.yaml` 中的一份声明：
 
-- `name`：仓库名称，须与文件名 `<name>.yaml` 一致，不能使用 `automation/policy.yml` 中的保留名称。
+- `name`：仓库名称，须与文件名 `<name>.yaml` 一致，不区分大小写排重，不能以 `.git` 结尾，也不能使用 `automation/policy.yml` 中的保留名称。
 - `description`：仓库用途说明，作为留痕记录并写入 GitHub 仓库描述。
 - `visibility`：`public` 或 `private`，默认使用 `public`。
 - `admins`：GitHub 用户名列表（至少 1 人）。Bot 创建仓库后赋予这些用户 `admin` 权限，后续的协作者、团队、分支保护和仓库设置由他们直接在 GitHub 上管理。
