@@ -2,6 +2,5 @@ organization: gevico
 management_repository: repos
 reserved_names:
   - repos
-  - repos-state
   - .github
   - github
